@@ -2,6 +2,19 @@ const express = require('express');
 const router = express.Router();
 const { readDB } = require("../utils/db");
 
+router.get('/', (req, res) => {
+  res.status(200).json({
+    message: 'Analytics endpoints',
+    endpoints: {
+      allOrders: '/analytics/allorders',
+      cancelled: '/analytics/cancelled-orders',
+      shipped: '/analytics/shipped',
+      totalRevenueByProduct: '/analytics/total-revenue/:productId',
+      overallRevenue: '/analytics/alltotalrevenue'
+    }
+  });
+});
+
 router.get('/allorders', (req, res) => {
     try {
         const db = readDB();
@@ -24,21 +37,20 @@ router.get('/allorders', (req, res) => {
 });
 
 router.get('/cancelled-orders', (req, res) => {
-    try {
-        const db = readDB();
+  try {
+    const db = readDB();
 
-        const cancelledOrders = db.orders.filter(order => order.status) === 'cancelled';
+    const cancelledOrders = db.orders.filter(order => order.status === 'cancelled');
+    const count = cancelledOrders.length;
 
-        const count = cancelledOrders.length;
-
-        res.status(200).json ({
-            totalCancelledOrders: count,
-            orders: cancelledOrders
-        })
-    } catch (error) {
-        res.status(500).json({error: error.message});
-    }
-})
+    res.status(200).json ({
+      totalCancelledOrders: count,
+      orders: cancelledOrders
+    });
+  } catch (error) {
+    res.status(500).json({error: error.message});
+  }
+});
 
 router.get('/shipped', (req, res) => {
     try {
